@@ -31,14 +31,15 @@ book:
         - netsim.qmd
     - part: "Extensions"
       chapters:
-        - egonet_setup.qmd
-        - egonet_analysis.qmd
         - two_mode.qmd
         - text.qmd
         - dynamic.qmd
+        - egonet_setup.qmd
+        - egonet_analysis.qmd
        
   appendices:
    - r_basics.qmd
+   - netdata.qmd
    - interact_vis.qmd
    
 format:

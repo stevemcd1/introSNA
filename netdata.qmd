@@ -1,0 +1,98 @@
+# Network data resources
+
+Foundational research using network methods was based on a relatively small number of datasets. Many of those early datasets involved direct observations of social interactions and surveys of friendships and other relations, gathered primarily by anthropologists and sociologists. Wasserman and Faust (1994) used many of these networks in their book, *Social Network Analysis: Methods and Applications* [^netdata-1], long considered to be the "bible" for network analysts. Digital consolidation of those data resources was furthered through the creation and distribution of [UCINET](https://sites.google.com/site/ucinetsoftware/datasets), the first comprehensive network analysis software.[^netdata-2] 
+
+[^netdata-1]:Wasserman, Stanley, and Katherine Faust. 1994. Social Network Analysis: Methods and Applications. Cambridge, UK: Cambridge University Press.
+
+[^netdata-2]:Borgatti, S.P., Everett, M.G. and Freeman, L.C. 2002. Ucinet for Windows: Software for Social Network Analysis. Harvard, MA: Analytic Technologies. 
+
+Because these networks are smaller (few vertices and few edges/arcs), they serve as outstanding tools for teaching network analysis. As such, we have incorporated many of those original sources into our intronets package. Remember that you can learn more about those datasets [here](https://github.com/stevemcd1/intronets). And you can access them by bringing `intronets` into your library and then using the `load_nets` function to load a specific dataset into your RStudio environment. You can find many examples of this throughout the chapters. 
+
+## Network data...in the wild!
+
+At present, it is almost quaint to think of the data access limitations that early network analysts faced. Thanks to the expansion of data digitization, data sharing, and the advent of digital trace data via internet platforms, we now have a nearly unlimited range of network data possibilities to choose from. We include in our `intronets` package a few examples of digitally collected data sources -- such as Grime music networks and GitHub pull request networks. 
+
+You may, however, want to try out the analysis techniques on other network data that are more closely aligned with your particular interests. For this we can recommend perusing the [Network Data Repository](https://networkrepository.com/), which is a massive online data storehouse. 
+
+## Loading external network data
+
+Here is an example of how to bring data from the repository into the RStudio environment. Start by browsing through the website to find network data you are interested in. Hovering over the "Repository" button at the top left of the screen will reveal various categories from which to choose. Selecting a category will bring you to a page that provides a summary of the data in that specific category. Below is an example from the "Miscellaneous" category. 
+
+![Network repository summary page](repository.png){fig-align="center"}
+In this instance, I have sorted the entries by size (by clicking on the "Size" header for that column). This is a useful way to identify relatively small network datasets that are easy to work with. I also recommend looking at the first two columns to the left of the dataset's name, which tell us how many **vertices** and how many **edges** are included in the data. For example, note that the "karate" data have 34 vertices and 78 edges. You should also check out the other characteristics of the datasets -- a key for each column is listed at the top right of the page. 
+
+The karate dataset is indeed a classic network dataset. We can use that as an example. I downloaded this data to my computer and then unzipped the file. This reveals a .mtx file which contains the network data. Below I will show how to load this dataset into the RStudio environment. 
+
+First, we will need to bring the `Matrix` package into the library, as this package is needed to read the .mtx file.  The `igraph` package will be needed in order to visualize and work with the network data. Then we can use the `readMM` function to load the data into the environment. Here I used the `file.choose()` option in order to manually point to the file. 
+
+```{r}
+#| warning: false
+# Load packages
+library(Matrix)
+library(igraph)
+
+# Select the downloaded and unzipped .mtx file
+network <- readMM(file.choose())
+
+```
+
+The network data have now been stored in the object named "network". Let's examine its features. 
+
+```{r}
+# Examine the imported data
+class(network)
+dim(network)
+
+```
+
+Here we can see that the object is a matrix that includes 34 rows and 34 objects. That tells us this is an **adjacency matrix**. Let's examine the contents for the first 6 rows and columns. 
+
+```{r}
+# View the adjacency matrix
+as.matrix(network[1:6,1:6])
+
+```
+
+The logical values indicate whether or not a tie exists between two members of the karate club. Karate club member #5 is connected to member #1, but not member #2. Note that all self-ties (or loops) along the diagonal are FALSE. 
+
+Now let's convert this matrix to an igraph object. 
+
+```{r}
+# Convert the adjacency matrix to an igraph object
+g <- graph_from_adjacency_matrix(
+  network,
+  mode = "undirected",  # Change to "directed" if appropriate
+  weighted = NULL,      # Change to TRUE for weighted networks
+  diag = FALSE)          # Exclude self-loops
+
+```  
+
+The g object is an `igraph` object. Let's examine its features below. 
+
+```{r}
+# Examine the network
+g
+vcount(g)               # Number of nodes
+ecount(g)               # Number of edges
+edge_density(g)         # Network density
+degree(g)               # Node degrees
+
+```
+
+And what does this network look like? Here is a simple plot for us to view. 
+
+```{r}
+# Visualize the network
+plot(g)
+
+```
+
+## Data documentation
+
+When you download and use a dataset from the Network Repository, be sure to reference the source in any new paper or report you create. The reference will be included in an html file as part of the zipped packet that you download.
+
+You should also look for original documentation on how and when the data were collected. This kind of information is not always included in the Network Repository files. In this instance, I know that these data were originally collected by Wayne W. Zachary from friendship relationships as part of a karate club at a university. The original journal article was published in 1977 [^netdata-3]. 
+
+[^netdata-3]: Zachary, W. W. 1977. An information flow model for conflict and fission in small groups. Journal of Anthropological Research, 33(4), 452–473.
+
+Try out this workflow for yourself! Identify an interesting network from the repository, download and unzip the files, and then read in and examine the data in RStudio. 
